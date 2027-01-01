@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ek Khaas Surprise ✨</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #0b1026;
+    --bg2: #1b274b;
+    --accent: #facc15;
+    --accent-text: #0f172a;
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --text-main: #ffffff;
+    --text-muted: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+    color: var(--text-main);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  #stars-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .container {
+    width: 100%; max-width: 430px; min-height: 100dvh;
+    padding: 24px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; z-index: 2; text-align: center;
+  }
+  .screen { display: none; width: 100%; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.6s ease; }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1, h2 { font-family: 'Playfair Display', serif; margin-bottom: 8px; }
+  h2 { font-size: 1.7rem; color: #fef08a; }
+  p.sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; }
+
+  .btn {
+    background: var(--accent); color: var(--accent-text);
+    border: none; padding: 14px 28px; border-radius: 50px;
+    font-weight: 700; font-size: 1rem; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(250, 204, 21, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 100%; max-width: 280px; margin-top: 12px;
+    text-decoration: none; display: inline-block;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-outline {
+    background: transparent; color: var(--text-main);
+    border: 1.5px solid rgba(255,255,255,0.3); box-shadow: none;
+  }
+
+  /* Creator Form */
+  #creator-screen { justify-content: flex-start; padding-top: 20px; text-align: left; }
+  .form-group { width: 100%; margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.85rem; color: #fef08a; margin-bottom: 5px; font-weight: 600; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.7);
+    color: #fff; font-family: 'Poppins', sans-serif; font-size: 0.95rem;
+    user-select: text;
+  }
+  .form-group textarea { resize: vertical; min-height: 75px; }
+  .accordion {
+    width: 100%; background: var(--card-bg); border-radius: 12px;
+    padding: 12px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .accordion summary { font-weight: 600; font-size: 0.9rem; color: #fef08a; cursor: pointer; }
+  .accordion-content { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #link-output-box {
+    display: none; width: 100%; background: rgba(34, 197, 94, 0.15);
+    border: 1px solid #22c55e; padding: 14px; border-radius: 12px; margin-top: 16px; text-align: center;
+  }
+
+  /* Step 1: Envelope */
+  .envelope-wrap {
+    width: 240px; height: 160px; position: relative; cursor: pointer; margin: 30px 0;
+    transition: transform 0.3s;
+  }
+  .envelope-wrap:active { transform: scale(0.95); }
+  .env-back {
+    width: 100%; height: 100%; background: #d4a373; border-radius: 12px;
+    position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.5); overflow: hidden;
+  }
+  .env-letter {
+    position: absolute; bottom: 10px; left: 15px; right: 15px; height: 130px;
+    background: #fffbeb; color: #1e293b; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.05rem; transition: transform 0.7s ease;
+    z-index: 2; padding: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0; width: 0; height: 0;
+    border-left: 120px solid transparent; border-right: 120px solid transparent;
+    border-top: 90px solid #e6ccb2; transform-origin: top;
+    transition: transform 0.6s ease; z-index: 4;
+  }
+  .env-front {
+    position: absolute; bottom: 0; left: 0; width: 0; height: 0;
+    border-left: 120px solid #ddb892; border-right: 120px solid #ddb892;
+    border-bottom: 85px solid #cb997e; border-top: 75px solid transparent;
+    border-radius: 0 0 12px 12px; z-index: 3;
+  }
+  .wax-seal {
+    position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+    width: 34px; height: 34px; background: #ef4444; border-radius: 50%;
+    z-index: 5; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    transition: opacity 0.3s;
+  }
+  .envelope-wrap.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .envelope-wrap.open .wax-seal { opacity: 0; }
+  .envelope-wrap.open .env-letter { transform: translateY(-65px); z-index: 3; }
+
+  /* Step 2: Heart Canvas */
+  #heart-canvas {
+    width: 280px; height: 280px; touch-action: none;
+    background: rgba(255,255,255,0.03); border-radius: 20px;
+    border: 1px dashed rgba(255,255,255,0.15);
+  }
+
+  /* Step 3: Door */
+  .door-frame {
+    width: 190px; height: 270px; background: #fef08a;
+    border: 8px solid #78350f; border-radius: 100px 100px 0 0;
+    position: relative; perspective: 800px; cursor: pointer;
+    box-shadow: 0 0 30px rgba(250, 204, 21, 0.2); margin: 20px 0;
+  }
+  .door-panel {
+    width: 100%; height: 100%; background: linear-gradient(135deg, #92400e, #451a03);
+    border-radius: 90px 90px 0 0; transform-origin: left;
+    transition: transform 1s ease; position: relative;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 16px;
+  }
+  .door-knob {
+    width: 18px; height: 18px; background: #facc15; border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .door-frame.open .door-panel { transform: rotateY(-105deg); }
+  .door-frame.open { box-shadow: 0 0 60px rgba(254, 240, 138, 0.8); }
+  .door-message-box {
+    opacity: 0; transform: translateY(10px); transition: all 0.8s ease;
+    background: var(--card-bg); padding: 18px; border-radius: 16px;
+    border: 1px solid rgba(254, 240, 138, 0.3); margin-top: 15px;
+    font-size: 0.95rem; line-height: 1.6;
+  }
+  .door-message-box.show { opacity: 1; transform: translateY(0); }
+
+  /* Step 4: Constellation Stars */
+  .constellation-box { position: relative; width: 300px; height: 260px; margin: 10px 0; }
+  #constellation-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  .c-star {
+    position: absolute; width: 28px; height: 28px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #fff 20%, #facc15 60%, transparent 75%);
+    border-radius: 50%; cursor: pointer; animation: pulseStar 1.8s infinite;
+  }
+  .c-star.visited { background: radial-gradient(circle, #fff 40%, #38bdf8 70%, transparent 80%); animation: none; }
+  @keyframes pulseStar { 0%,100% { transform: translate(-50%,-50%) scale(0.9); } 50% { transform: translate(-50%,-50%) scale(1.25); } }
+  .memory-card {
+    background: var(--card-bg); border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 16px; border-radius: 16px; min-height: 85px; width: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+
+  /* Step 5: Fireflies & Jar */
+  .firefly-area { position: relative; width: 100%; height: 300px; overflow: hidden; }
+  .jar {
+    position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 140px; border: 3px solid rgba(255,255,255,0.5);
+    border-top: none; border-radius: 15px 15px 25px 25px;
+    background: rgba(255,255,255,0.06); box-shadow: inset 0 0 20px rgba(250, 204, 21, 0.15);
+  }
+  .jar-lid {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    width: 75px; height: 14px; background: #b45309; border-radius: 4px;
+  }
+  .firefly {
+    position: absolute; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle, #fef08a 30%, #facc15 60%, transparent 75%);
+    box-shadow: 0 0 15px #facc15; cursor: pointer; transition: all 0.6s ease;
+  }
+  .trait-pill {
+    background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15;
+    padding: 10px 18px; border-radius: 30px; min-height: 44px;
+    display: flex; align-items: center; justify-content: center; font-weight: 600; color: #fef08a;
+  }
+
+  /* Step 6: Lantern */
+  .lantern-stage { position: relative; width: 100%; height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; }
+  .lantern {
+    width: 90px; height: 115px;
+    background: radial-gradient(circle at center, #fef08a, #f97316, #dc2626);
+    border-radius: 40px 40px 20px 20px;
+    box-shadow: 0 0 40px rgba(249, 115, 22, 0.7);
+    position: relative; transition: transform 3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 3s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lantern.fly { transform: translateY(-420px) scale(0.4); opacity: 0; }
+  .promise-tag {
+    background: rgba(0,0,0,0.6); padding: 8px 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px; font-size: 0.9rem;
+  }
+
+  /* Step 7: Countdown & Fireworks */
+  .countdown-num {
+    font-size: 5rem; font-weight: 700; color: #facc15;
+    width: 130px; height: 130px; border: 4px solid #facc15; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 30px rgba(250, 204, 21, 0.4);
+  }
+  #fireworks-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  .ny-title { font-size: 2.3rem; line-height: 1.2; text-shadow: 0 0 20px rgba(250, 204, 21, 0.6); }
+  .ny-name { font-size: 2.6rem; color: #f472b6; font-family: 'Playfair Display', serif; margin: 10px 0 25px; }
+
+  /* Step 8: Final Promise Exchange */
+  .promise-card {
+    width: 100%; background: var(--card-bg); border-radius: 18px;
+    padding: 18px; border: 1px solid rgba(255,255,255,0.15); margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-bg"></canvas>
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="container">
+
+  <!-- CREATOR SCREEN -->
+  <div id="creator-screen" class="screen">
+    <h2 style="text-align:center; width:100%;">Surprise Banao ✨</h2>
+    <p class="sub" style="text-align:center; width:100%;">Sirf "Happy New Year" mat bhejo, ek yaadgar link banao!</p>
+
+    <div class="form-group">
+      <label>Kiske liye? (Unka naam)</label>
+      <input type="text" id="in-to" placeholder="Jaise: Naina" value="Naina">
+    </div>
+    <div class="form-group">
+      <label>Tumhara naam</label>
+      <input type="text" id="in-from" placeholder="Jaise: Ayush" value="Ayush">
+    </div>
+    <div class="form-group">
+      <label>Tumhara special message (Darwaze ke andar)</label>
+      <textarea id="in-msg">Is saal tum saath the, isliye saal accha tha. Naye saal 2027 mein bhi saath rehna ❤️</textarea>
+    </div>
+    <div class="form-group">
+      <label>Tumhara vaada (Lantern ke liye)</label>
+      <input type="text" id="in-promise" value="Har mushkil mein tumhara saath dunga">
+    </div>
+    <div class="form-group">
+      <label>Tumhara WhatsApp Number (Country code ke saath, optional)</label>
+      <input type="tel" id="in-wa" placeholder="Jaise: 923001234567 ya 919876543210">
+    </div>
+    <div class="form-group">
+      <label>Colour Theme</label>
+      <select id="in-theme">
+        <option value="midnight">Midnight Gold (Default)</option>
+        <option value="rose">Romantic Rose</option>
+        <option value="emerald">Emerald Night</option>
+      </select>
+    </div>
+
+    <details class="accordion">
+      <summary>✨ Har taare ki yaad (6 Yaadein - Tap to edit)</summary>
+      <div class="accordion-content">
+        <input type="text" class="in-mem" value="Wo pehli baar baat karna">
+        <input type="text" class="in-mem" value="Wo lambi raat wali baatein">
+        <input type="text" class="in-mem" value="Bina wajah hansna">
+        <input type="text" class="in-mem" value="Wo chhote se khaas pal">
+        <input type="text" class="in-mem" value="Ek doosre ko samajhna">
+        <input type="text" class="in-mem" value="Har muskurahat ki wajah">
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>🪲 Jugnu ki baatein (Unki 6 khoobiyan - Tap to edit)</summary>
+      <div class="accordion-content">
+        <input type="text" class="in-trait" value="Tumhari pyari hansi">
+        <input type="text" class="in-trait" value="Tumhara sabr aur sukoon">
+        <input type="text" class="in-trait" value="Tumhari care karna">
+        <input type="text" class="in-trait" value="Tumhari saaf dil baatein">
+        <input type="text" class="in-trait" value="Tumhara saath dena">
+        <input type="text" class="in-trait" value="Bas... poori ki poori tum">
+      </div>
+    </details>
+
+    <button class="btn" onclick="generateSurpriseLink()">Link Banao 🔗</button>
+    <button class="btn btn-outline" onclick="previewSurprise()">Preview Dekho 👀</button>
+
+    <div id="link-output-box">
+      <p style="font-size:0.85rem; color:#86efac; margin-bottom:8px;">🎉 Tumhara Surprise Link Tayyar Hai!</p>
+      <input type="text" id="generated-url" readonly style="width:100%; padding:8px; border-radius:8px; border:none; background:#0f172a; color:#fff; font-size:0.8rem; margin-bottom:10px;">
+      <button class="btn" style="margin-top:0; padding:10px;" onclick="copyGeneratedLink()">Link Copy Karo 📋</button>
+      <a id="wa-share-anchor" class="btn" style="background:#25D366; color:#fff; margin-top:8px; padding:10px;" href="#" target="_top">WhatsApp Pe Bhejo 💬</a>
+    </div>
+  </div>
+
+  <!-- STEP 1: LIFAFA -->
+  <div id="step-1" class="screen">
+    <h2 id="s1-title">Naina, tumhare liye</h2>
+    <p class="sub">Lifafa kholne ke liye tap karo ✨</p>
+    <div class="envelope-wrap" id="envelope" onclick="openEnvelope()">
+      <div class="env-back"></div>
+      <div class="env-letter">Ek surprise hai... 💌</div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="wax-seal">❤️</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: DIL BANAO -->
+  <div id="step-2" class="screen">
+    <h2>Dil Banao 💖</h2>
+    <p class="sub">Ungli se screen par ek dil trace karo</p>
+    <canvas id="heart-canvas" width="280" height="280"></canvas>
+    <p id="heart-hint" style="font-size:0.85rem; color:#f472b6; margin-top:12px;">Poora dil banao aage badhne ke liye...</p>
+  </div>
+
+  <!-- STEP 3: DARWAZA KHOLO -->
+  <div id="step-3" class="screen">
+    <h2>Darwaza Kholo 🚪</h2>
+    <p class="sub">Darwaze par tap karo</p>
+    <div class="door-frame" id="door" onclick="openDoor()">
+      <div class="door-panel"><div class="door-knob"></div></div>
+    </div>
+    <div class="door-message-box" id="door-msg"></div>
+    <button class="btn" id="door-next-btn" style="display:none;" onclick="goToStep(4)">Aage Chalo →</button>
+  </div>
+
+  <!-- STEP 4: HAR TAARE MEIN YAAD -->
+  <div id="step-4" class="screen">
+    <h2>Har Taare Mein Yaad ⭐</h2>
+    <p class="sub">Chamakte taaron par tap karo</p>
+    <div class="constellation-box">
+      <svg id="constellation-svg" viewBox="0 0 300 260"></svg>
+      <div id="stars-nodes"></div>
+    </div>
+    <div class="memory-card">
+      <p id="memory-text" style="font-size:1rem; font-weight:600; color:#fef08a;">Kisi bhi taare par tap karo...</p>
+      <span id="memory-count" style="font-size:0.75rem; color:#94a3b8; margin-top:6px;">Yaad 0 / 6</span>
+    </div>
+    <button class="btn" id="stars-next-btn" style="display:none;" onclick="goToStep(5)">Next →</button>
+  </div>
+
+  <!-- STEP 5: JUGNU PAKDO -->
+  <div id="step-5" class="screen">
+    <h2>Jugnu Pakdo 🪲</h2>
+    <p class="sub">Har jugnu mein tumhari ek khaas baat hai</p>
+    <div class="trait-pill" id="trait-display">Urte hue jugnu par tap karo!</div>
+    <div class="firefly-area" id="firefly-area">
+      <div class="jar"><div class="jar-lid"></div></div>
+    </div>
+    <button class="btn" id="firefly-next-btn" style="display:none;" onclick="goToStep(6)">Next →</button>
+  </div>
+
+  <!-- STEP 6: VAADE WALI LANTERN -->
+  <div id="step-6" class="screen">
+    <h2>Ab Phoonk Maaro 🏮</h2>
+    <p class="sub">Mic on kar ke phoonk maaro, ya neeche button daba ke rakho</p>
+    <div class="promise-tag">Mera vaada: <strong id="lantern-promise-text" style="color:#fef08a;"></strong></div>
+    <div class="lantern-stage">
+      <div class="lantern" id="lantern">✨</div>
+    </div>
+    <button class="btn" id="mic-btn" onclick="enableMic()">🎤 Mic On Karo</button>
+    <button class="btn btn-outline" id="hold-btn"
+      onmousedown="startHold()" onmouseup="endHold()"
+      ontouchstart="startHold()" ontouchend="endHold()">
+      👆 Ya Yahan Daba Ke Rakho
+    </button>
+  </div>
+
+  <!-- STEP 7: COUNTDOWN & HAPPY NEW YEAR 2027 -->
+  <div id="step-7" class="screen">
+    <div id="countdown-view">
+      <p class="sub">Tayyar ho jao...</p>
+      <div class="countdown-num" id="cd-num">3</div>
+    </div>
+    <div id="ny-view" style="display:none; flex-direction:column; align-items:center;">
+      <p style="font-size:0.85rem; color:#fef08a; margin-bottom:10px;">🎆 Aasmaan pe kahin bhi tap karo 🎆</p>
+      <h1 class="ny-title">Happy New Year<br><span style="color:#facc15;">2027</span></h1>
+      <div class="ny-name" id="ny-recipient-name">Naina</div>
+      <button class="btn" onclick="goToStep(8)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 8: HAMARE VAADE -->
+  <div id="step-8" class="screen">
+    <h2>Hamare Vaade 🤝</h2>
+    <p class="sub">Ab tumhari baari hai...</p>
+
+    <div class="promise-card">
+      <p style="font-size:0.8rem; color:#94a3b8;" id="final-from-label">Ayush ka vaada:</p>
+      <p style="font-size:1.05rem; font-weight:600; color:#fef08a; margin-top:4px;" id="final-sender-promise"></p>
+    </div>
+
+    <div class="promise-card">
+      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;" id="final-to-label">Naina ka vaada:</p>
+      <input type="text" id="reply-promise-input" placeholder="Apna vaada yahan likho..." style="width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#0f172a; color:#fff; user-select:text;">
+    </div>
+
+    <button class="btn" style="background:#25D366; color:#fff;" onclick="sendReplyWhatsApp()">WhatsApp Pe Jawab Bhejo 💬</button>
+    <button class="btn btn-outline" onclick="location.href = location.pathname">Apna Khud Ka Surprise Banao ✨</button>
+  </div>
+
+</div>
+
+<script>
+  const bgCanvas = document.getElementById('stars-bg');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgStars = [];
+  function initBgStars() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+    bgStars = Array.from({length: 70}, () => ({
+      x: Math.random() * bgCanvas.width,
+      y: Math.random() * bgCanvas.height,
+      r: Math.random() * 1.6 + 0.4,
+      a: Math.random()
+    }));
+  }
+  function drawBgStars() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    bgStars.forEach(s => {
+      s.a += (Math.random() - 0.5) * 0.05;
+      s.a = Math.max(0.2, Math.min(1, s.a));
+      bgCtx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    });
+    requestAnimationFrame(drawBgStars);
+  }
+  window.addEventListener('resize', initBgStars);
+  initBgStars(); drawBgStars();
+
+  let appData = {
+    to: "Naina",
+    from: "Ayush",
+    msg: "Is saal tum saath the, isliye saal accha tha. Naye saal 2027 mein bhi saath rehna ❤️",
+    promise: "Har mushkil mein tumhara saath dunga",
+    wa: "",
+    theme: "midnight",
+    memories: ["Wo pehli baar baat karna", "Wo lambi raat wali baatein", "Bina wajah hansna", "Wo chhote se khaas pal", "Ek doosre ko samajhna", "Har muskurahat ki wajah"],
+    traits: ["Tumhari pyari hansi", "Tumhara sabr aur sukoon", "Tumhari care karna", "Tumhari saaf dil baatein", "Tumhara saath dena", "Bas... poori ki poori tum"]
+  };
+
+  function applyTheme(theme) {
+    const r = document.documentElement.style;
+    if (theme === 'rose') {
+      r.setProperty('--bg1', '#260b18');
+      r.setProperty('--bg2', '#4c1d3d');
+      r.setProperty('--accent', '#fb7185');
+      r.setProperty('--accent-text', '#ffffff');
+    } else if (theme === 'emerald') {
+      r.setProperty('--bg1', '#062019');
+      r.setProperty('--bg2', '#0f3d32');
+      r.setProperty('--accent', '#34d399');
+      r.setProperty('--accent-text', '#062019');
+    } else {
+      r.setProperty('--bg1', '#0b1026');
+      r.setProperty('--bg2', '#1b274b');
+      r.setProperty('--accent', '#facc15');
+      r.setProperty('--accent-text', '#0f172a');
+    }
+  }
+
+  function encodeData(obj) {
+    const str = JSON.stringify(obj);
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function decodeData(b64) {
+    try {
+      const str = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(str);
+    } catch (e) { return null; }
+  }
+
+  function collectFormData() {
+    const mems = Array.from(document.querySelectorAll('.in-mem')).map(i => i.value.trim() || "Ek pyari yaad");
+    const trs = Array.from(document.querySelectorAll('.in-trait')).map(i => i.value.trim() || "Tumhari muskurahat");
+    return {
+      to: document.getElementById('in-to').value.trim() || "Dost",
+      from: document.getElementById('in-from').value.trim() || "Tumhara Apna",
+      msg: document.getElementById('in-msg').value.trim() || "Happy New Year 2027!",
+      promise: document.getElementById('in-promise').value.trim() || "Hamesha saath rehna",
+      wa: document.getElementById('in-wa').value.replace(/\D/g, ''),
+      theme: document.getElementById('in-theme').value,
+      memories: mems,
+      traits: trs
+    };
+  }
+
+  function generateSurpriseLink() {
+    appData = collectFormData();
+    const encoded = encodeData(appData);
+    const baseUrl = window.location.href.split('?')[0];
+    const fullUrl = `${baseUrl}?d=${encodeURIComponent(encoded)}`;
+    document.getElementById('generated-url').value = fullUrl;
+
+    const text = `Maine tumhare liye ek khaas New Year 2027 surprise banaya hai ✨👇\n${fullUrl}`;
+    document.getElementById('wa-share-anchor').href = `https://whatsapp.com{encodeURIComponent(text)}`;
+
+    document.getElementById('link-output-box').style.display = 'block';
+  }
+
+  function copyGeneratedLink() {
+    const input = document.getElementById('generated-url');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value).catch(() => document.execCommand('copy'));
+    } else {
+      document.execCommand('copy');
+    }
+    alert("Link copy ho gaya! Ab WhatsApp par paste kar ke bhej dein.");
+  }
+
+  function previewSurprise() {
+    appData = collectFormData();
+    startExperience();
+  }
+
+  function goToStep(stepNum) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`step-${stepNum}`).classList.add('active');
+    if (stepNum === 2) initHeartCanvas();
+    if (stepNum === 4) initConstellation();
+    if (stepNum === 5) initFireflies();
+    if (stepNum === 7) startCountdown();
+  }
+
+  function startExperience() {
+    applyTheme(appData.theme);
+    document.getElementById('s1-title').innerText = `${appData.to}, tumhare liye`;
+    document.getElementById('door-msg').innerText = appData.msg;
+    document.getElementById('lantern-promise-text').innerText = appData.promise;
+    document.getElementById('ny-recipient-name').innerText = appData.to;
+    document.getElementById('final-from-label').innerText = `${appData.from} ka vaada:`;
+    document.getElementById('final-sender-promise').innerText = appData.promise;
+    document.getElementById('final-to-label').innerText = `${appData.to} ka vaada:`;
+    goToStep(1);
+  }
+
+  function openEnvelope() {
+    const env = document.getElementById('envelope');
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    setTimeout(() => goToStep(2), 1400);
+  }
+
+  let heartDone = false;
+  function initHeartCanvas() {
+    const canvas = document.getElementById('heart-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 280, 280);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let t = 0; t <= Math.PI * 2; t += 0.05) {
+      const x = 140 + 16 * Math.pow(Math.sin(t), 3) * 6.5;
+      const y = 130 - (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * 6.5;
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    let drawing = false;
+    let points = 0;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing || heartDone) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.shadowColor = '#fb7185';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      points++;
+      if (points > 45 && !heartDone) {
+        heartDone = true;
+        document.getElementById('heart-hint').innerText = "💖 Bahut khoob! Darwaza khul raha hai...";
+        setTimeout(() => goToStep(3), 1000);
+      }
+    }
+
+    function endDraw() { drawing = false; }
+
+    canvas.onmousedown = startDraw; canvas.onmousemove = moveDraw; window.onmouseup = endDraw;
+    canvas.ontouchstart = startDraw; canvas.ontouchmove = moveDraw; canvas.ontouchend = endDraw;
+  }
+
+  function openDoor() {
+    const door = document.getElementById('door');
+    if (door.classList.contains('open')) return;
+    door.classList.add('open');
+    setTimeout(() => {
+      document.getElementById('door-msg').classList.add('show');
+      document.getElementById('door-next-btn').style.display = 'inline-block';
+    }, 600);
+  }
+
+  function initConstellation() {
+    const coords = [
+      {x: 150, y: 75}, {x: 225, y: 45}, {x: 260, y: 115},
+      {x: 150, y: 225}, {x: 40, y: 115}, {x: 75, y: 45}
+    ];
+    const nodesWrap = document.getElementById('stars-nodes');
+    const svg = document.getElementById('constellation-svg');
+    nodesWrap.innerHTML = ''; svg.innerHTML = '';
+    let visited = new Set();
+
+    coords.forEach((pt, idx) => {
+      const star = document.createElement('div');
+      star.className = 'c-star';
+      star.style.left = pt.x + 'px';
+      star.style.top = pt.y + 'px';
+      star.onclick = () => {
+        star.classList.add('visited');
+        visited.add(idx);
+        document.getElementById('memory-text').innerText = `"${appData.memories[idx]}"`;
+        document.getElementById('memory-count').innerText = `Yaad ${visited.size} / 6`;
+
+        svg.innerHTML = '';
+        const arr = Array.from(visited);
+        for (let i = 0; i < arr.length - 1; i++) {
+          const p1 = coords[arr[i]], p2 = coords[arr[i+1]];
+          const line = document.createElementNS('http://w3.org', 'line');
+          line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+          line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
+          line.setAttribute('stroke', 'rgba(250, 204, 21, 0.5)');
+          line.setAttribute('stroke-width', '2');
+          svg.appendChild(line);
+        }
+        if (visited.size >= 6) {
+          document.getElementById('stars-next-btn').style.display = 'inline-block';
+        }
+      };
+      nodesWrap.appendChild(star);
+    });
+  }
+
+  function initFireflies() {
+    const area = document.getElementById('firefly-area');
+    area.querySelectorAll('.firefly').forEach(f => f.remove());
+    let caught = 0;
+
+    appData.traits.forEach((trait, idx) => {
+      const ff = document.createElement('div');
+      ff.className = 'firefly';
+      ff.style.left = (15 + (idx * 14) % 75) + '%';
+      ff.style.top = (10 + (idx * 19) % 45) + '%';
+      let isCaught = false;
+
+      const floatTimer = setInterval(() => {
+        if (isCaught) return;
+        ff.style.left = (10 + Math.random() * 80) + '%';
+        ff.style.top = (5 + Math.random() * 45) + '%';
+      }, 1500 + idx * 200);
+
+      ff.onclick = () => {
+        if (isCaught) return;
+        isCaught = true;
+        clearInterval(floatTimer);
+        caught++;
+        ff.style.left = (43 + (caught % 3) * 6) + '%';
+        ff.style.top = (68 + (caught % 2) * 10) + '%';
+        document.getElementById('trait-display').innerText = `✨ ${trait}`;
+        if (caught >= 6) {
+          document.getElementById('firefly-next-btn').style.display = 'inline-block';
+        }
+      };
+      area.appendChild(ff);
+    });
+  }
+
+  let lanternLaunched = false;
+  let holdTimer = null;
+
+  function launchLantern() {
+    if (lanternLaunched) return;
+    lanternLaunched = true;
+    document.getElementById('lantern').classList.add('fly');
+    setTimeout(() => goToStep(7), 2600);
+  }
+
+  function startHold() {
+    if (lanternLaunched) return;
+    document.getElementById('hold-btn').innerText = "🔥 Udaan bhar raha hai...";
+    holdTimer = setTimeout(launchLantern, 900);
+  }
+  function endHold() {
+    clearTimeout(holdTimer);
+    if (!lanternLaunched) document.getElementById('hold-btn').innerText = "👆 Ya Yahan Daba Ke Rakho";
+  }
+
+  async function enableMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      document.getElementById('mic-btn').innerText = "💨 Ab Mic Pe Phoonk Maaro!";
+
+      function detectBlow() {
+        if (lanternLaunched) { stream.getTracks().forEach(t => t.stop()); return; }
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        if (avg > 45) {
+          stream.getTracks().forEach(t => t.stop());
+          launchLantern();
+        } else {
+          requestAnimationFrame(detectBlow);
+        }
+      }
+      detectBlow();
+    } catch (err) {
+      alert("Mic permission nahi mili—koi baat nahi, neeche wala button daba ke rakhein!");
+    }
+  }
+
+  function startCountdown() {
+    let count = 3;
+    const el = document.getElementById('cd-num');
+    el.innerText = count;
+    const timer = setInterval(() => {
+      count--;
+      if (count > 0) {
+        el.innerText = count;
+      } else {
+        clearInterval(timer);
+        document.getElementById('countdown-view').style.display = 'none';
+        document.getElementById('ny-view').style.display = 'flex';
+        startFireworks();
+      }
+    }, 900);
+  }
+
+  function startFireworks() {
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const ctx = fwCanvas.getContext('2d');
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+    let particles = [];
+
+    function burst(x, y) {
+      const colors = ['#facc15', '#f472b6', '#38bdf8', '#a78bfa', '#34d399'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 / 36) * i;
+        const speed = Math.random() * 4 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1, color
+        });
+      }
+    }
+
+    burst(fwCanvas.width * 0.5, fwCanvas.height * 0.3);
+    setInterval(() => {
+      burst(Math.random() * fwCanvas.width, Math.random() * fwCanvas.height * 0.5);
+    }, 1100);
+
+    document.getElementById('step-7').onclick = (e) => {
+      if (e.target.tagName !== 'BUTTON') burst(e.clientX, e.clientY);
+    };
+
+    function loop() {
+      ctx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha -= 0.018;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+        if (p.alpha <= 0) particles.splice(idx, 1);
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  function sendReplyWhatsApp() {
+    const reply = document.getElementById('reply-promise-input').value.trim();
+    if (!reply) { alert("Pehle apna vaada likhein!"); return; }
+    const text = `Happy New Year 2027 ${appData.from}! ✨\nMera vaada: "${reply}" ❤️`;
+    const waUrl = appData.wa
+      ? `https://whatsapp.com{appData.wa}&text=${encodeURIComponent(text)}`
+      : `https://whatsapp.com{encodeURIComponent(text)}`;
+    window.location.href = waUrl;
+  }
+
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    const d = params.get('d');
+    if (d) {
+      const parsed = decodeData(d);
+      if (parsed) {
+        appData = parsed;
+        startExperience();
+        return;
+      }
+    }
+    document.getElementById('creator-screen').classList.add('active');
+  };
+</script>
+</body>
+</html>
